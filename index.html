@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Cup of T — Numbers 0–100 (FR/EN)</title>
+  <style>
+    :root {
+      --blue:#003b7a; --green:#009e60; --red:#c8102e; --bg:#f4f6fb;
+      --card:#ffffff; --text:#1b1f2a; --muted:#5a6476; --border:#e4e8f2;
+      --shadow:0 10px 30px rgba(16,24,40,.10);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+    header{
+      background:linear-gradient(90deg,var(--blue),var(--green));
+      color:#fff; padding:14px 18px; box-shadow:0 2px 10px rgba(0,0,0,.18);
+      display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    }
+    header img{height:64px; width:auto; border-radius:10px; background:#fff; padding:6px}
+    .titles{display:flex; flex-direction:column; gap:4px}
+    .titles .h1{font-size:20px; font-weight:800; letter-spacing:.2px}
+    .titles .h2{font-size:14px; opacity:.92}
+    main{max-width:1100px; margin:18px auto; padding:0 14px 28px}
+    .toolbar{
+      background:var(--card); border:1px solid var(--border); border-radius:16px;
+      box-shadow:var(--shadow); padding:12px; display:flex; gap:10px; flex-wrap:wrap;
+      align-items:center; justify-content:space-between;
+    }
+    .left, .right{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    input[type="search"]{
+      border:1px solid var(--border); border-radius:12px; padding:10px 12px; min-width:240px;
+      outline:none;
+    }
+    .btn{
+      border:none; border-radius:12px; padding:10px 12px; cursor:pointer; font-weight:700;
+      background:var(--blue); color:#fff;
+    }
+    .btn.secondary{background:#ffffff;color:var(--blue);border:1px solid var(--border)}
+    .toggle{display:flex; align-items:center; gap:8px; color:var(--muted); font-size:14px}
+    .card{
+      margin-top:12px; background:var(--card); border:1px solid var(--border);
+      border-radius:16px; box-shadow:var(--shadow); overflow:hidden;
+    }
+    table{width:100%; border-collapse:collapse}
+    th,td{padding:10px 10px; border-bottom:1px solid var(--border); vertical-align:middle}
+    th{text-align:left; background:#f8fafc; font-size:13px; color:#344054}
+    td.num{font-weight:800; width:80px}
+    td.fr, td.en{position:relative}
+    tr:hover td{background:#f2f7ff}
+    .speak{
+      border:none; background:transparent; cursor:pointer; font-size:18px; line-height:1;
+      padding:6px 8px; border-radius:10px;
+    }
+    .speak:hover{background:#e8f0ff}
+    .pill{
+      display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px;
+      border:1px solid var(--border); color:var(--muted); margin-left:6px;
+    }
+    .tip{
+      position:absolute; left:10px; top:-8px; transform:translateY(-100%);
+      background:#111827; color:#fff; padding:6px 8px; border-radius:10px;
+      font-size:12px; white-space:nowrap; opacity:0; pointer-events:none;
+      box-shadow:0 10px 25px rgba(0,0,0,.25);
+    }
+    .tip:after{
+      content:""; position:absolute; left:14px; bottom:-6px;
+      width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent;
+      border-top:6px solid #111827;
+    }
+    td.fr:hover .tip, td.en:hover .tip{opacity:1}
+    footer{
+      max-width:1100px; margin:0 auto; padding:10px 14px 24px; color:var(--muted); font-size:12px;
+    }
+    .notice{margin-top:10px; color:var(--muted); font-size:13px}
+  </style>
+</head>
+<body>
+<header>
+  <img src="MY%20CUP%20OF%20T.png" alt="My Cup of T logo" />
+  <div class="titles">
+    <div class="h1">My Cup of T — Numbers 0–100 (FR / EN)</div>
+    <div class="h2">Survol = traduction • 🔊 Audio = prononciation anglaise (voix navigateur)</div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="left">
+      <input id="q" type="search" placeholder="Rechercher : 42, quarante-deux, forty-two…" />
+      <span class="pill" id="count"></span>
+    </div>
+    <div class="right">
+      <button class="btn secondary" id="stop">Stop audio</button>
+      <button class="btn" id="playAll">Lire tout (EN)</button>
+      <label class="toggle"><input type="checkbox" id="hoverSpeak" /> Audio au survol (EN)</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <table aria-label="Numbers 0-100 FR/EN">
+      <thead>
+        <tr>
+          <th style="width:90px;">#</th>
+          <th>Français (survol → English)</th>
+          <th>English (hover → Français)</th>
+          <th style="width:70px;">Audio</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="notice">
+    ℹ️ Si l’audio ne se lance pas : vérifiez que votre navigateur autorise la synthèse vocale (SpeechSynthesis).  
+    Astuce : lancez une première fois l’audio en cliquant sur 🔊, puis relancez “Lire tout”.
+  </div>
+</main>
+
+<footer>
+  © My Cup of T — Support pédagogique. Fonctionne hors ligne (ouvrir ce fichier HTML).  
+</footer>
+
+<script>
+  const ITEMS = [
+    {n:0, fr:'zéro', en:'zero'},
+{n:1, fr:'un', en:'one'},
+{n:2, fr:'deux', en:'two'},
+{n:3, fr:'trois', en:'three'},
+{n:4, fr:'quatre', en:'four'},
+{n:5, fr:'cinq', en:'five'},
+{n:6, fr:'six', en:'six'},
+{n:7, fr:'sept', en:'seven'},
+{n:8, fr:'huit', en:'eight'},
+{n:9, fr:'neuf', en:'nine'},
+{n:10, fr:'dix', en:'ten'},
+{n:11, fr:'onze', en:'eleven'},
+{n:12, fr:'douze', en:'twelve'},
+{n:13, fr:'treize', en:'thirteen'},
+{n:14, fr:'quatorze', en:'fourteen'},
+{n:15, fr:'quinze', en:'fifteen'},
+{n:16, fr:'seize', en:'sixteen'},
+{n:17, fr:'dix-sept', en:'seventeen'},
+{n:18, fr:'dix-huit', en:'eighteen'},
+{n:19, fr:'dix-neuf', en:'nineteen'},
+{n:20, fr:'vingt', en:'twenty'},
+{n:21, fr:'vingt et un', en:'twenty-one'},
+{n:22, fr:'vingt-deux', en:'twenty-two'},
+{n:23, fr:'vingt-trois', en:'twenty-three'},
+{n:24, fr:'vingt-quatre', en:'twenty-four'},
+{n:25, fr:'vingt-cinq', en:'twenty-five'},
+{n:26, fr:'vingt-six', en:'twenty-six'},
+{n:27, fr:'vingt-sept', en:'twenty-seven'},
+{n:28, fr:'vingt-huit', en:'twenty-eight'},
+{n:29, fr:'vingt-neuf', en:'twenty-nine'},
+{n:30, fr:'trente', en:'thirty'},
+{n:31, fr:'trente et un', en:'thirty-one'},
+{n:32, fr:'trente-deux', en:'thirty-two'},
+{n:33, fr:'trente-trois', en:'thirty-three'},
+{n:34, fr:'trente-quatre', en:'thirty-four'},
+{n:35, fr:'trente-cinq', en:'thirty-five'},
+{n:36, fr:'trente-six', en:'thirty-six'},
+{n:37, fr:'trente-sept', en:'thirty-seven'},
+{n:38, fr:'trente-huit', en:'thirty-eight'},
+{n:39, fr:'trente-neuf', en:'thirty-nine'},
+{n:40, fr:'quarante', en:'forty'},
+{n:41, fr:'quarante et un', en:'forty-one'},
+{n:42, fr:'quarante-deux', en:'forty-two'},
+{n:43, fr:'quarante-trois', en:'forty-three'},
+{n:44, fr:'quarante-quatre', en:'forty-four'},
+{n:45, fr:'quarante-cinq', en:'forty-five'},
+{n:46, fr:'quarante-six', en:'forty-six'},
+{n:47, fr:'quarante-sept', en:'forty-seven'},
+{n:48, fr:'quarante-huit', en:'forty-eight'},
+{n:49, fr:'quarante-neuf', en:'forty-nine'},
+{n:50, fr:'cinquante', en:'fifty'},
+{n:51, fr:'cinquante et un', en:'fifty-one'},
+{n:52, fr:'cinquante-deux', en:'fifty-two'},
+{n:53, fr:'cinquante-trois', en:'fifty-three'},
+{n:54, fr:'cinquante-quatre', en:'fifty-four'},
+{n:55, fr:'cinquante-cinq', en:'fifty-five'},
+{n:56, fr:'cinquante-six', en:'fifty-six'},
+{n:57, fr:'cinquante-sept', en:'fifty-seven'},
+{n:58, fr:'cinquante-huit', en:'fifty-eight'},
+{n:59, fr:'cinquante-neuf', en:'fifty-nine'},
+{n:60, fr:'soixante', en:'sixty'},
+{n:61, fr:'soixante et un', en:'sixty-one'},
+{n:62, fr:'soixante-deux', en:'sixty-two'},
+{n:63, fr:'soixante-trois', en:'sixty-three'},
+{n:64, fr:'soixante-quatre', en:'sixty-four'},
+{n:65, fr:'soixante-cinq', en:'sixty-five'},
+{n:66, fr:'soixante-six', en:'sixty-six'},
+{n:67, fr:'soixante-sept', en:'sixty-seven'},
+{n:68, fr:'soixante-huit', en:'sixty-eight'},
+{n:69, fr:'soixante-neuf', en:'sixty-nine'},
+{n:70, fr:'soixante-dix', en:'seventy'},
+{n:71, fr:'soixante et onze', en:'seventy-one'},
+{n:72, fr:'soixante-douze', en:'seventy-two'},
+{n:73, fr:'soixante-treize', en:'seventy-three'},
+{n:74, fr:'soixante-quatorze', en:'seventy-four'},
+{n:75, fr:'soixante-quinze', en:'seventy-five'},
+{n:76, fr:'soixante-seize', en:'seventy-six'},
+{n:77, fr:'soixante-dix-sept', en:'seventy-seven'},
+{n:78, fr:'soixante-dix-huit', en:'seventy-eight'},
+{n:79, fr:'soixante-dix-neuf', en:'seventy-nine'},
+{n:80, fr:'quatre-vingts', en:'eighty'},
+{n:81, fr:'quatre-vingt-un', en:'eighty-one'},
+{n:82, fr:'quatre-vingt-deux', en:'eighty-two'},
+{n:83, fr:'quatre-vingt-trois', en:'eighty-three'},
+{n:84, fr:'quatre-vingt-quatre', en:'eighty-four'},
+{n:85, fr:'quatre-vingt-cinq', en:'eighty-five'},
+{n:86, fr:'quatre-vingt-six', en:'eighty-six'},
+{n:87, fr:'quatre-vingt-sept', en:'eighty-seven'},
+{n:88, fr:'quatre-vingt-huit', en:'eighty-eight'},
+{n:89, fr:'quatre-vingt-neuf', en:'eighty-nine'},
+{n:90, fr:'quatre-vingt-dix', en:'ninety'},
+{n:91, fr:'quatre-vingt-onze', en:'ninety-one'},
+{n:92, fr:'quatre-vingt-douze', en:'ninety-two'},
+{n:93, fr:'quatre-vingt-treize', en:'ninety-three'},
+{n:94, fr:'quatre-vingt-quatorze', en:'ninety-four'},
+{n:95, fr:'quatre-vingt-quinze', en:'ninety-five'},
+{n:96, fr:'quatre-vingt-seize', en:'ninety-six'},
+{n:97, fr:'quatre-vingt-dix-sept', en:'ninety-seven'},
+{n:98, fr:'quatre-vingt-dix-huit', en:'ninety-eight'},
+{n:99, fr:'quatre-vingt-dix-neuf', en:'ninety-nine'},
+{n:100, fr:'cent', en:'one hundred'}
+  ];
+
+  const tbody = document.getElementById('tbody');
+  const q = document.getElementById('q');
+  const count = document.getElementById('count');
+  const hoverSpeak = document.getElementById('hoverSpeak');
+
+  let currentUtterance = null;
+  let queue = [];
+  let playingAll = false;
+
+  function pickEnglishVoice() {
+    const voices = window.speechSynthesis?.getVoices?.() || [];
+    // Prefer English voices (en-GB or en-US). Fallback to first available.
+    const preferred = voices.find(v => /^en-GB/i.test(v.lang)) ||
+                      voices.find(v => /^en-US/i.test(v.lang)) ||
+                      voices.find(v => /^en/i.test(v.lang)) ||
+                      voices[0];
+    return preferred || null;
+  }
+
+  function speakEN(text) {
+    if (!window.speechSynthesis) {
+      alert("Synthèse vocale non disponible sur ce navigateur.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const voice = pickEnglishVoice();
+    if (voice) u.voice = voice;
+    u.lang = (voice && voice.lang) ? voice.lang : "en-GB";
+    u.rate = 0.95;
+    u.pitch = 1;
+    currentUtterance = u;
+    window.speechSynthesis.speak(u);
+  }
+
+  function stopAudio() {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    currentUtterance = null;
+    queue = [];
+    playingAll = false;
+  }
+
+  function playAll(filteredItems) {
+    stopAudio();
+    queue = [...filteredItems];
+    playingAll = true;
+    nextInQueue();
+  }
+
+  function nextInQueue() {
+    if (!playingAll) return;
+    const item = queue.shift();
+    if (!item) {
+      playingAll = false;
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(item.en);
+    const voice = pickEnglishVoice();
+    if (voice) u.voice = voice;
+    u.lang = (voice && voice.lang) ? voice.lang : "en-GB";
+    u.rate = 0.95;
+    u.onend = () => setTimeout(nextInQueue, 220);
+    u.onerror = () => setTimeout(nextInQueue, 220);
+    currentUtterance = u;
+    window.speechSynthesis.speak(u);
+  }
+
+  function render(list) {
+    tbody.innerHTML = "";
+    count.textContent = `${list.length} ligne(s)`;
+    for (const item of list) {
+      const tr = document.createElement('tr');
+
+      const tdN = document.createElement('td');
+      tdN.className = "num";
+      tdN.textContent = item.n;
+
+      const tdFr = document.createElement('td');
+      tdFr.className = "fr";
+      tdFr.innerHTML = `<span class="tip">${item.en}</span>${item.fr}`;
+      tdFr.addEventListener('mouseenter', () => {
+        if (hoverSpeak.checked) speakEN(item.en);
+      });
+
+      const tdEn = document.createElement('td');
+      tdEn.className = "en";
+      tdEn.innerHTML = `<span class="tip">${item.fr}</span>${item.en}`;
+      tdEn.addEventListener('mouseenter', () => {
+        if (hoverSpeak.checked) speakEN(item.en);
+      });
+
+      const tdA = document.createElement('td');
+      const btn = document.createElement('button');
+      btn.className = "speak";
+      btn.type = "button";
+      btn.title = "Écouter la prononciation anglaise";
+      btn.textContent = "🔊";
+      btn.addEventListener('click', () => speakEN(item.en));
+      tdA.appendChild(btn);
+
+      tr.appendChild(tdN);
+      tr.appendChild(tdFr);
+      tr.appendChild(tdEn);
+      tr.appendChild(tdA);
+      tbody.appendChild(tr);
+    }
+  }
+
+  function normalize(s) {
+    return (s || "").toString().toLowerCase()
+      .normalize("NFD").replace(/\p{Diacritic}/gu,"")
+      .replace(/’/g,"'").trim();
+  }
+
+  function applyFilter() {
+    const needle = normalize(q.value);
+    if (!needle) {
+      render(ITEMS);
+      return ITEMS;
+    }
+    const filtered = ITEMS.filter(it => {
+      return normalize(it.n).includes(needle)
+          || normalize(it.fr).includes(needle)
+          || normalize(it.en).includes(needle);
+    });
+    render(filtered);
+    return filtered;
+  }
+
+  // Populate voices asynchronously
+  if (window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = () => pickEnglishVoice();
+  }
+
+  document.getElementById('stop').addEventListener('click', stopAudio);
+  document.getElementById('playAll').addEventListener('click', () => {
+    const filtered = applyFilter();
+    playAll(filtered);
+  });
+  q.addEventListener('input', applyFilter);
+
+  render(ITEMS);
+</script>
+</body>
+</html>
